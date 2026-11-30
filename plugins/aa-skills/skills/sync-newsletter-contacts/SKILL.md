@@ -121,7 +121,7 @@ then `https://people.googleapis.com/v1/people:batchGet?resourceNames=…&resourc
 | Sheet column | Source on the Google Contact |
 |---|---|
 | A `email` | primary `emailAddresses[].value` (the one with `metadata.primary: true`, else the first) |
-| B `First name` | `names[0].givenName`, credential suffixes stripped. **Leave BLANK if the contact has no name** — never substitute the email local-part. The row still gets appended; Phase B then holds it back until Erin fills the name in (step 6). |
+| B `First name` | `names[0].givenName`, credential suffixes stripped. **Leave BLANK if the contact has no name** — never substitute the email local-part. The row still gets appended and syncs to Squarespace with a blank first name (step 6). |
 | C `Last name` | `names[0].familyName`, credential suffixes stripped. Blank if absent (stays blank in Squarespace too). |
 | D `Company` | `organizations[0].name` |
 | E `Job Title` | `organizations[0].title` (append `, <department>` only if the title alone is meaningless) |
@@ -237,20 +237,20 @@ audience) gets **synced anyway and flagged in the step 9 report** — she'd rath
 than answer questions mid-run. Adding a wrong person to a mailing list is reversible; blocking the
 run is the bigger cost.
 
-**The one exception — no real first name.** A row whose `First name` (column B) is empty, or holds
-something that is not a human first name (an email local-part like `mas2646`, a company name, a
-bare initial), is **held back, not synced.** Never invent a first name and never fall back to the
-email local-part: it becomes the greeting in the newsletter, and past runs produced real sends
-addressed to "mas2646" and "vg2653". Leave the row's `Synced` cell blank so it stays queued, and
-list it in the step 9 held-back section. A blank **last** name is fine and still syncs — see step 7.
+**Blank first names sync as blank.** Erin's rule (2026-11-30): a row with an empty `First name`
+(column B) still syncs -- Squarespace accepts it. Never invent a first name and never fall back to
+the email local-part: it becomes the newsletter greeting, and past runs produced real sends
+addressed to "mas2646" and "vg2653". If column B holds something that is not a human first name
+(an email local-part, a company name, a bare initial), send `firstName` blank instead and list the
+row in the step 9 report so Erin can fix the sheet. A blank **last** name also syncs — see step 7.
 
 ### 7. Create each contact in Squarespace
 
-For each confirmed row — skipping the held-back rows from step 6 — call `create_contact`
+For each to-add row, call `create_contact`
 (`SquarespaceCLIAPI`) with:
 - `email` = column A (trimmed)
-- `firstName` = column B, always. There is no fallback: a row without a real first name never
-  reaches this step.
+- `firstName` = column B. If blank (or not a real first name per step 6), leave it blank -- never a
+  placeholder or the email local-part.
 - `lastName` = column C. If blank, leave it blank (omit it or send an empty string) -- never a placeholder
 - `locale` = `en-US`
 - `acceptsMarketing` = `true`
@@ -265,8 +265,7 @@ matching row synced.
 while the skill is running — during the 2026-07-30 run a row was deleted mid-run and every row
 below it shifted up by one, which would have marked the wrong people. Re-read `A1:L5000`,
 re-confirm the `Synced` column index from the header, then map each successful email to its
-*current* row. Held-back rows from step 6 are left blank — never mark a row synced that was not
-actually pushed. An email that has vanished from the sheet was deleted deliberately — skip it,
+*current* row. Never mark a row synced that was not actually pushed. An email that has vanished from the sheet was deleted deliberately — skip it,
 don't re-add it.
 
 Write `yes` into the `Synced` column for every successful row, in ONE batched write to
@@ -283,10 +282,10 @@ Summarize:
 1. **Pulled from `'@@new`:** N appended to the sheet (rows X–Y), N skipped as already on the sheet,
    N skipped for having no email address.
 2. **Squarespace:** N contacts added, N already present, and any errors with the offending email.
-3. **Held back — needs a real first name.** Every row skipped under the step 6 exception, listed as
-   `sheet row N | email | what column B currently holds`. Say plainly that they are still queued:
-   once she types a first name into column B, the next run picks them up automatically, because
-   their `Synced` cell was left blank. Omit this section entirely when nothing was held back.
+3. **Synced with first name blanked.** Rows whose column B held a non-name value (step 6), listed as
+   `sheet row N | email | what column B holds`, so Erin can clean the sheet and fix the name in
+   Squarespace by hand. Omit this section when there are none. Rows that were simply blank need no
+   mention.
 4. **⚠ Manual step for Erin — remove these people from `'@@new`.** This skill does not touch
    Google Contacts. List each person appended in Phase A as a name hyperlinked to their contact
    (`https://contacts.google.com/person/<id>`, where `<id>` is the `resourceName` minus the
