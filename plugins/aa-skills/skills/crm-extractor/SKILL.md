@@ -70,7 +70,13 @@ You must be confident the search result is the same person before using any data
 - If not confident: leave fields blank. Do not guess.
 - Never overwrite a value that came from the transcript with a web result.
 
+### Email and Phone from Google Contacts (check first)
+
+Before Gmail, look the person up in Google Contacts: People API `people:searchContacts` with `readMask=names,emailAddresses,phoneNumbers,biographies` (via `gws people`, or the Zapier Google Contacts GET request if gws lacks the scope). Always include `phoneNumbers` in the readMask. Search by last name and check every match -- one person can have more than one contact entry. Confirm the match with a second identifier (email domain, existing `CRM profile:` note, etc.). Fill Email and Phone from it, tagged ` [contacts]`.
+
 ### Email and Phone from Gmail
+
+Then search Gmail for anything Contacts didn't have. Search by name AND by any email address found in Contacts -- a name search alone can miss threads.
 
 Search Gmail for the person's name to find any emails exchanged with them. Use `Gmail:search_threads` with their name as the query. **Retrieve the 5 most recent threads only.** Scan results for:
 - Their email address (in From/To fields)
