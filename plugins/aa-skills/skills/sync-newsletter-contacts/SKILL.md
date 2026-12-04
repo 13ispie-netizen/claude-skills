@@ -1,6 +1,6 @@
 ---
 name: sync-newsletter-contacts
-description: Before a newsletter, pull new people out of the "'@@new" Google Contacts group onto the bottom of the "Mailing List (Peripheral Supporters)" Google Sheet, then push all unsynced sheet rows into Squarespace as marketing contacts. Use when the user says things like "sync my contacts", "upload new contacts to Squarespace", "add new people before the newsletter", or "pull my new contacts onto the mailing list".
+description: Before a newsletter, pull new people out of the "'@@new" Google Contacts group and every member of every A+A Google Group onto the bottom of the "Mailing List (Peripheral Supporters)" Google Sheet, then push all unsynced sheet rows into Squarespace as marketing contacts. Use when the user says things like "sync my contacts", "upload new contacts to Squarespace", "add new people before the newsletter", or "pull my new contacts onto the mailing list".
 ---
 
 # Sync newsletter contacts → sheet → Squarespace
@@ -10,8 +10,10 @@ Two phases, run back to back:
 - **Phase A — Contacts → Sheet.** Read the `'@@new` Google Contacts group (the review queue the
   "Auto-tag New Contacts" routine fills), drop anyone already on the sheet, and append the rest to
   the bottom of the mailing-list sheet with `Synced` left blank.
-- **Phase B — Sheet → Squarespace.** Push every row with a blank `Synced` (the Phase A additions
-  plus anything Erin typed in by hand) into Squarespace as a marketing-opted-in contact, then mark
+- **Phase A2 — Google Groups → Sheet.** Read the members of every A+A Google Group (gcloud CLI),
+  drop anyone already on the sheet, and append the rest. Staff addresses are included.
+- **Phase B — Sheet → Squarespace.** Push every row with a blank `Synced` (the Phase A and A2
+  additions plus anything Erin typed in by hand) into Squarespace as a marketing-opted-in contact, then mark
   those rows `yes`.
 
 At the end, **remind Erin to remove the added people from `'@@new` by hand.** This skill never
@@ -207,9 +209,60 @@ column. Then confirm from the response's `updates.updatedRange` which rows were 
 those row numbers into Phase B. If `Synced` is not column J on this run, reorder the cells to match
 the layout you confirmed in step 0.
 
-Note how many were appended and at which rows, then **continue straight into Phase B without
-pausing.** Erin's instruction (2026-07-30): do not stop for a go-ahead between phases. Run the
-whole thing end to end and report once at the finish.
+Note how many were appended and at which rows, then **continue straight into Phase A2 and then
+Phase B without pausing.** Erin's instruction (2026-07-30): do not stop for a go-ahead between
+phases. Run the whole thing end to end and report once at the finish.
+
+---
+
+# Phase A2 — pull Google Groups members onto the sheet
+
+Erin's instruction (2026-12-04): every member of **every** A+A Google Group goes on the mailing
+list. Read-only — never add, remove, or edit a group or a membership.
+
+### 4b. Read every group's members (gcloud CLI)
+
+Needs the `gcloud` CLI signed in as erin@architectureandadvocacy.org (she is admin; the org has
+**11 groups as of 2026-12-04** and the search returns all of them, not just ones she belongs to).
+The Cloud Identity + Cloud Resource Manager APIs are enabled on GCP project `gws-cli-83494889`.
+`gws` cannot do this (it has no Directory/Groups API) — don't try it.
+
+```bash
+gcloud identity groups search --organization=architectureandadvocacy.org \
+  --labels="cloudidentity.googleapis.com/groups.discussion_forum" --page-size=200 --format=json
+# then, per group:
+gcloud identity groups memberships list --group-email=<group> --format="value(preferredMemberKey.id)"
+```
+
+**Degrade gracefully:** if `gcloud` is missing (Cowork / chat) or errors with "Reauthentication
+failed", **skip Phase A2**, continue to Phase B, and say in the step 9 report that Erin needs to
+run `gcloud auth login` in a regular Terminal window (the `!` prefix does not work in the VS Code
+panel). Never fail the whole run over it.
+
+### 4c. Filter
+
+Lowercase + trim every member address, dedupe across groups. Drop:
+- addresses already anywhere in column A of the sheet (re-read it after Phase A's append),
+- addresses that are themselves a group (a group nested inside another group).
+
+**Do NOT drop staff** — `@architectureandadvocacy.org` people stay in (Erin's rule, 2026-12-04).
+
+### 4d. Names — only if there are new people
+
+Skip this step when 4c leaves nobody. Otherwise fetch names ONCE from Google Contacts via the
+Zapier People API proxy (`GoogleContactsCLIAPI`, `code_action_googlecontactscliapi__people_api_proxy`,
+GET `https://people.googleapis.com/v1/people/me/connections?personFields=names,emailAddresses&pageSize=1000`,
+follow `nextPageToken`; responses save to file — parse with a script). Match by lowercased email.
+Found → `givenName` / `familyName` with credential suffixes stripped (same list as step 2).
+Not found → **leave both names blank**; never use the email local-part. This is the only
+token-heavy call in Phase A2, which is why it's skipped when there's nothing new.
+
+### 4e. Append
+
+One `values append` call, same shape as step 4: 10 cells per row —
+`[email, First, Last, "", "", "", "", "", "Erin", ""]`. Company/Category stay blank (group
+membership is not a category). Record the rows written for the step 9 report, then continue
+straight into Phase B.
 
 ---
 
@@ -281,6 +334,8 @@ Use whichever column step 0 confirmed is `Synced`, and match the existing `yes` 
 Summarize:
 1. **Pulled from `'@@new`:** N appended to the sheet (rows X–Y), N skipped as already on the sheet,
    N skipped for having no email address.
+1b. **Pulled from Google Groups:** N appended (rows X–Y), N already on the sheet, N with no name
+   found in Contacts (names left blank). If Phase A2 was skipped, say why and what Erin should run.
 2. **Squarespace:** N contacts added, N already present, and any errors with the offending email.
 3. **Synced with first name blanked.** Rows whose column B held a non-name value (step 6), listed as
    `sheet row N | email | what column B holds`, so Erin can clean the sheet and fix the name in
