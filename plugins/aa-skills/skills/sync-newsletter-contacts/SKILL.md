@@ -123,7 +123,7 @@ then `https://people.googleapis.com/v1/people:batchGet?resourceNames=…&resourc
 | Sheet column | Source on the Google Contact |
 |---|---|
 | A `email` | primary `emailAddresses[].value` (the one with `metadata.primary: true`, else the first) |
-| B `First name` | `names[0].givenName`, credential suffixes stripped. **Leave BLANK if the contact has no name** — never substitute the email local-part. The row still gets appended and syncs to Squarespace with a blank first name (step 6). |
+| B `First name` | `names[0].givenName`, credential suffixes stripped. If the contact has no name, run **step 2b**. Still nothing → leave BLANK; never substitute the email local-part. The row still gets appended (step 6 decides how it syncs). |
 | C `Last name` | `names[0].familyName`, credential suffixes stripped. Blank if absent (stays blank in Squarespace too). |
 | D `Company` | `organizations[0].name` |
 | E `Job Title` | `organizations[0].title` (append `, <department>` only if the title alone is meaningless) |
@@ -179,6 +179,30 @@ anything from `Company` or `Job Title` — credentials belong there.
 
 **Skip and report separately:** any `'@@new` member with **no email address** — there's nothing to
 put on a mailing list. Do not fabricate one.
+
+### 2b. Fill missing names (Erin's rule, 2026-12-04)
+
+Contacts the nightly auto-tagger created from bare-address emails often have an email and a
+company but **no person name** (on 2026-12-04, ~30 of them, plus 60+ students from the Google
+Groups). Skip this step if every row already has a first name. Otherwise check these sources in
+order, matching on lowercased, trimmed email, and stop at the first hit:
+
+1. **A+A Internal Contact List** `1jPZEKgrVa2IcIvC1ESxYNLIjbcmuHGGfSiybLBurIKE`, every tab. The
+   header row is the one whose column A is `Email`. Tabs use either `First Name` / `Last Name` or a
+   single `Name` (split on the first space).
+2. **Volunteer onboarding tracker** `1AQTUFOQlc5ob-Nn0DrUKdKyyJQTL5baAZxMKeZxJl2g` (FA26), header
+   on row 2: `Email`, `First Name`, `Last Name`. Each semester gets a new tracker; the latest is in
+   the Reference Links table of `A+A Marketing HQ/MEMORY.md`.
+3. **Master Volunteer List** `13lHlzVnPsiFG_sEci-T89pNM1GAlEO81s8oXBL94qlo`, header on row 4:
+   `University Email`, `Personal email`, `First Name`, `Last Name`. Match either email column.
+4. **Address pattern.** Only two shapes count: `first.last@` (→ First Last) or `firstname@` where
+   the local part is clearly one first name (→ First). Never derive a name from any other shape
+   (initials + surname like `lgutierrez@`, run-together names, numbers, role inboxes like `hello@`).
+
+Read each sheet ONCE per run with one `gws sheets spreadsheets get` call
+(`includeGridData: true`, `fields: sheets(properties.title,data.rowData.values.formattedValue)`)
+and reuse the result in step 4d. Copy names exactly as written. Nothing found → leave blank and
+list the row in the step 9 report. This skill still never writes names back into Google Contacts.
 
 ### 3. Dedupe against the sheet
 
@@ -249,13 +273,15 @@ Lowercase + trim every member address, dedupe across groups. Drop:
 
 ### 4d. Names — only if there are new people
 
-Skip this step when 4c leaves nobody. Otherwise fetch names ONCE from Google Contacts via the
+Skip this step when 4c leaves nobody. Otherwise run **step 2b sources 1–3 first** (cheap, already
+loaded). Only for people still unnamed, fetch names ONCE from Google Contacts via the
 Zapier People API proxy (`GoogleContactsCLIAPI`, `code_action_googlecontactscliapi__people_api_proxy`,
 GET `https://people.googleapis.com/v1/people/me/connections?personFields=names,emailAddresses&pageSize=1000`,
 follow `nextPageToken`; responses save to file — parse with a script). Match by lowercased email.
 Found → `givenName` / `familyName` with credential suffixes stripped (same list as step 2).
-Not found → **leave both names blank**; never use the email local-part. This is the only
-token-heavy call in Phase A2, which is why it's skipped when there's nothing new.
+Still not found → apply step 2b source 4 (address pattern), else **leave both names blank**; never
+use the email local-part. The Contacts fetch is the only token-heavy call in Phase A2, which is why
+it runs only for people the sheets didn't cover.
 
 ### 4e. Append
 
@@ -281,6 +307,9 @@ often exceeds the tool's token cap and gets saved to a file — parse it with a 
 
 This set = the Phase A additions **+** anything Erin added by hand since the last run.
 
+Skip rows whose email can't be a real address (no top-level domain like `@wjarc`, a trailing dot,
+a misspelled TLD like `.cmo`) and list them in the step 9 report for Erin to fix.
+
 ### 6. Proceed — do not wait for confirmation
 
 **Run straight through.** Do not pause to ask permission before writing to Squarespace; Erin does
@@ -289,6 +318,15 @@ step 9. Anything questionable (garbled names, people who look like vendors rathe
 audience) gets **synced anyway and flagged in the step 9 report** — she'd rather clean up afterward
 than answer questions mid-run. Adding a wrong person to a mailing list is reversible; blocking the
 run is the bigger cost.
+
+**Big runs (more than 100 to-add rows): build a CSV import instead of calling `create_contact`.**
+Erin's rule (2026-12-04): hundreds of Zapier calls cost too many tokens. Write
+`Email Address,First Name,Last Name` for every to-add row (one line per email) to
+`/Users/erinlight/Documents/Cowork Playground/A+A Marketing HQ/YYMMDD_newsletter_squarespace contact import.csv`,
+then stop Phase B and ask Erin to import it in Squarespace (Contacts → Import, set as subscribed /
+accepts marketing). Finish every name fix **before** handing over the file: names added after she
+imports don't reach Squarespace, and the API can't edit profiles. Run step 8 only after she
+confirms the import. 100 or fewer rows → step 7 as usual.
 
 **Blank first names sync as blank.** Erin's rule (2026-11-30): a row with an empty `First name`
 (column B) still syncs -- Squarespace accepts it. Never invent a first name and never fall back to
@@ -335,12 +373,14 @@ Summarize:
 1. **Pulled from `'@@new`:** N appended to the sheet (rows X–Y), N skipped as already on the sheet,
    N skipped for having no email address.
 1b. **Pulled from Google Groups:** N appended (rows X–Y), N already on the sheet, N with no name
-   found in Contacts (names left blank). If Phase A2 was skipped, say why and what Erin should run.
+   found in any step 2b source or Contacts (names left blank). If Phase A2 was skipped, say why and what Erin should run.
 2. **Squarespace:** N contacts added, N already present, and any errors with the offending email.
 3. **Synced with first name blanked.** Rows whose column B held a non-name value (step 6), listed as
    `sheet row N | email | what column B holds`, so Erin can clean the sheet and fix the name in
-   Squarespace by hand. Omit this section when there are none. Rows that were simply blank need no
-   mention.
+   Squarespace by hand. Omit this section when there are none.
+3b. **Still nameless.** Every to-add row with a blank first name after step 2b, as
+   `sheet row N | email`, grouped as people vs. generic inboxes (`hello@`, `info@`…). Erin can fill
+   names on the sheet before importing. Also list any rows skipped in step 5 as invalid addresses.
 4. **⚠ Manual step for Erin — remove these people from `'@@new`.** This skill does not touch
    Google Contacts. List each person appended in Phase A as a name hyperlinked to their contact
    (`https://contacts.google.com/person/<id>`, where `<id>` is the `resourceName` minus the
