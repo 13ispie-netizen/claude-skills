@@ -41,6 +41,7 @@ Events from the A+A calendar in the next 30 days, in three subsections in this o
 - Hyperlink the **event title** to its calendar `htmlLink`. If Erin supplies an RSVP form link, use that instead.
 - Format: `**[Title](link)** | Day, Date, Time | Location or "Virtual". One-line description.`
 - A+A-Wide items are virtual/all-org. Give both PT and ET.
+- **Always list the monthly board meeting under A+A-Wide**, with one line on why a volunteer would care (pull it from the agenda, skipping budget, loan, tax, and other board-only items). This does not lift the no-board rule for the opening.
 - **Exclude conferences that are not in NY or LA.** They can still appear under Wins.
 - End the section, every time, with exactly:
   `Want everything in one place? [Subscribe to the A+A-wide Google Calendar](https://calendar.google.com/calendar/u/0?cid=YXJjaC5hZHZvY2FjeUBnbWFpbC5jb20).`
@@ -51,6 +52,8 @@ Events from the A+A calendar in the next 30 days, in three subsections in this o
 One block per active project. Header format:
 `[Project Name] | [Program Type] | [City]`
 
+- **Program Type must be a real A+A program** (e.g. Design-Build, Community Organizing, Community Engagement). Never invent one. If the sources don't state it, ask Erin.
+
 - **Maximum 3 bullets** per project.
 - Only what a general volunteer cares about. Skip budget, cash flow, governance, and anything board-only.
 
@@ -58,7 +61,8 @@ One block per active project. Header format:
 Grants, awards, RFPs won, speaking engagements, org milestones.
 - **Never include funding amounts for grants.** Name the funder and the award, nothing more.
 
-### 5. Birthdays This Month
+### 5. [Zodiac Sign] Season
+The birthday section. Header it with the month's zodiac sign(s): if the month spans two signs, name both (e.g. December: `Sagittarius + Capricorn Season`).
 Cross-reference all three roster sources (see `reference/sources.md`) and include only people who pass their source's filter. Add each person's Slack avatar.
 End the section, every time, with exactly:
 `Is it your birthday but you don't see yourself here? Make sure you've taken the [volunteer entrance survey](https://docs.google.com/forms/d/e/1FAIpQLScJdM3tj149jdse8WCM1ZpHRfKGoXbpPx1gmlyttp68gAGsbg/viewform?usp=dialog)`
