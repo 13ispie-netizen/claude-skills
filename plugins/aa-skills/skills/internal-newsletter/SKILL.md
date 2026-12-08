@@ -62,7 +62,8 @@ Grants, awards, RFPs won, speaking engagements, org milestones.
 - **Never include funding amounts for grants.** Name the funder and the award, nothing more.
 
 ### 5. [Zodiac Sign] Season
-The birthday section. Header it with the month's zodiac sign(s): if the month spans two signs, name both (e.g. December: `Sagittarius + Capricorn Season`).
+The birthday section, divided by zodiac sign: one `[Sign] Season` heading per sign, in date order, each listing only that sign's birthdays. Use the sign's nickname where it has one (`Sag Season` for Sagittarius); otherwise the full name (`Capricorn Season`). A sign with no birthdays that month gets no heading. The closing line below goes once, after the last sign.
+If Erin's birthday falls this month, list her as `**Erin Light** | [Date] | Executive Director`, not by chapter.
 Cross-reference all three roster sources (see `reference/sources.md`) and include only people who pass their source's filter. Add each person's Slack avatar.
 End the section, every time, with exactly:
 `Is it your birthday but you don't see yourself here? Make sure you've taken the [volunteer entrance survey](https://docs.google.com/forms/d/e/1FAIpQLScJdM3tj149jdse8WCM1ZpHRfKGoXbpPx1gmlyttp68gAGsbg/viewform?usp=dialog)`
@@ -74,16 +75,18 @@ From the `#kudos` channel. End, every time, with exactly:
 `Don't forget to send your wins in #kudos!`
 
 ### 7. Resources
-Internships, scholarships, jobs, networking events from the two resource channels.
-
-Always end this section with the office hours item, every issue. It is standing content: if no channel items survive the freshness rule, keep the Resources heading with this item alone (never cut under the empty-section rule). Use verbatim:
-
-Need help with A+A, professional, or life stuff? Want to get to know our ED better? Book time at [Erin's Office Hours](https://calendar.app.google/w1SbkYs4j4b8Q42H7). Can't find a time that works with your schedule? Email me at erin@architectureandadvocacy.org.
+Internships, scholarships, jobs, networking events from the two resource channels. Cut under the empty-section rule when nothing survives the freshness rule. Office hours do not live here (see section 9).
 
 ### 8. Inspo from Other Orgs
 From `#inspo`.
 
-### 9. Anonymous Feedback
+### 9. Executive Director Office Hours
+Standing section, every issue, directly above Anonymous Feedback. Never cut under the empty-section rule. Use verbatim, as a single bullet:
+
+**Executive Director Office Hours**
+- Need help with A+A, professional, or life stuff? Want to get to know our ED better? Book time at [Erin's Office Hours](https://calendar.app.google/w1SbkYs4j4b8Q42H7). Can't find a time that works with your schedule? Email me at erin@architectureandadvocacy.org.
+
+### 10. Anonymous Feedback
 Always the last section, every issue, even when nothing else changes. Never cut under the empty-section rule. Use verbatim:
 
 **Anonymous Feedback**
