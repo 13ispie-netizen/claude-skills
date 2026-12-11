@@ -29,6 +29,8 @@ Read the full transcript before extracting. Do not start filling fields until yo
 ### Ask before generating
 Pronouns, Adjectives to Describe, or (when applicable) Event Name for the contact log entry is unknown. 
 
+If it is unclear whether the Deep Dive applies (see Web Research), ask that too.
+
 ask all missing questions in one message before producing the file. Do not generate the document until you have the answers.
 
 When asking for pronouns, also include the best public URL where a photo of the person can be found (e.g. their firm's website, a press page, or a profile page). Format it as a direct link and note that the user can download the photo from there and drop it into chat for embedding. Example: "I also found a photo of her at [ora.la/practice](https://www.ora.la/practice) — you can download it from there and drop it here and I'll embed it in the doc."
@@ -52,15 +54,34 @@ These fields may ONLY come from the transcript or direct conversation with Erin.
 
 ### Media Mentions (News Articles & Podcasts)
 
-For every profile, search for news articles, podcast episodes, panels, or interviews where the person is quoted or speaking. Use queries like `"[Name]" interview`, `"[Name]" podcast`, `"[Name]" news`, and `"[Name]" [Organization]`.
+For every profile, search for content from the **last 2 years** that features the person OR that they wrote or spoke in:
+- News articles where they are quoted or profiled
+- Podcast episodes, webinars, panels, conference sessions, and recorded talks (incl. YouTube)
+- Pieces they authored: op-eds, blog posts, reports, white papers, Medium/Substack/LinkedIn articles
+
+Use queries like `"[Name]" interview`, `"[Name]" podcast`, `"[Name]" panel OR webinar`, `"[Name]" op-ed OR "by [Name]"`, `"[Name]" report`, and `"[Name]" [Organization]`. Use the `extended` web search mode for these queries; standard mode misses niche coverage. Drop anything older than 2 years unless it is the only coverage found, and include the year in the entry.
 
 Apply the same Identity Verification standard below before using any result.
 
-- Format each confirmed result as `Outlet/Podcast Name: "Title" | URL`. Separate multiple entries with a semicolon, same convention as Employment History.
+- Format each confirmed result as `Outlet/Podcast Name: "Title" (Year) | URL`. Separate multiple entries with a semicolon, same convention as Employment History.
 - Render each entry as a clickable hyperlink in the document — link text is the outlet/title, not the raw URL (see Document Generation Scaffold).
 - Mark this field ` [web]` like other web-sourced fields.
 - If no confirmed mentions are found, leave the field blank. Do not include unconfirmed or ambiguous matches.
 - This field applies to every profile going forward, including profiles created before this field existed. When revising an old profile that predates it, add the row and run this search even if nothing else in the profile is being updated.
+
+### Deep Dive (major donor + funder profiles only)
+
+Run this only when the category is `institutional donor` or `corporate donor`, or `individual donor` for a major donor. If it is unclear whether the person is a major donor or funder, ask Erin in the pre-generation questions message. Skip it for `professional` and `client` profiles unless Erin asks.
+
+**Goal:** find the initiatives, coalitions, cohorts, and reports the person (or the funding they steer) has led, chaired, funded, or authored, and follow each one to what it became.
+
+1. **Leadership roles.** Search the person's name with: `chair`, `co-chair`, `steering committee`, `advisory board`, `advisory committee`, `cohort`, `funders' collaborative`, `working group`, `task force`, `report`, `acknowledgments`.
+2. **What their portfolio funds.** Search the organization plus the person's focus area and city: `"[Org]" [focus area] [city] report`, `"[Org]" coalition`, `"[Org]" initiative`, `"[Org]" grantee`, and the funder's own grants/news pages.
+3. **Follow the trail.** For each initiative found, search for what it scaled into, was renamed to, spun off, or merged with, and who ran it (e.g. a pilot that became a statewide program under a new name). Capture each stage as its own entry.
+4. **Read the source documents.** Open report PDFs and initiative "about" pages and check acknowledgments, steering-committee lists, and funder lists for the person's name and org. Use the web-fetch agent for PDFs.
+5. **Record** confirmed results in the Initiatives, Coalitions + Reports field (format in List Field Formatting Rules), tagged ` [web]`. Note in that entry whether the person's org is named in the source; if a later stage does not name them, say so rather than assuming they are still involved.
+
+**Token budget:** this step is roughly 15–25 searches and page reads per person. Run it in one background subagent per person (`Agent`, general-purpose) and have it return only the filled field values plus source URLs, so the search results stay out of the main conversation. If subagents are unavailable (e.g. Cowork/claude.ai), run it inline but cap at 25 tool calls per person.
 
 ### Identity Verification (required before using any web result)
 
@@ -168,22 +189,23 @@ Do not consider a schema change done until this reports everything in sync.
 48. Immediate Business Objective
 49. Long-range business objective
 50. Professional or Trade Associations (bulleted, reverse-chronological — see List Field Formatting Rules)
-51. Mentors
+51. Initiatives, Coalitions + Reports (bulleted, reverse-chronological — see List Field Formatting Rules; filled by the Deep Dive, major donor + funder profiles only)
+52. Mentors
 
 ### Giving Background
-52. Process for Making Donations (incl. other decision-makers)
-53. Current Board Position(s) (bulleted, reverse-chronological — see List Field Formatting Rules)
-54. Past Board Position(s) (bulleted, reverse-chronological — see List Field Formatting Rules)
-55. Giving History (A+A + others)
-56. Volunteering (bulleted, reverse-chronological — see List Field Formatting Rules)
-57. Top advocacy and philanthropic issues
-58. Reasons for supporting A+A
+53. Process for Making Donations (incl. other decision-makers)
+54. Current Board Position(s) (bulleted, reverse-chronological — see List Field Formatting Rules)
+55. Past Board Position(s) (bulleted, reverse-chronological — see List Field Formatting Rules)
+56. Giving History (A+A + others)
+57. Volunteering (bulleted, reverse-chronological — see List Field Formatting Rules)
+58. Top advocacy and philanthropic issues
+59. Reasons for supporting A+A
 
 ---
 
 ## List Field Formatting Rules
 
-These fields must be rendered as **bulleted lists, most recent entry first**: Employment History, Education, Professional or Trade Associations, Current Board Position(s), Past Board Position(s), Volunteering.
+These fields must be rendered as **bulleted lists, most recent entry first**: Employment History, Education, Professional or Trade Associations, Initiatives, Coalitions + Reports, Current Board Position(s), Past Board Position(s), Volunteering.
 
 Each entry follows this exact format:
 ```
@@ -194,13 +216,14 @@ Each entry follows this exact format:
 - If a segment is missing (role, city, or dates), drop that segment and its surrounding delimiter rather than leaving it blank — e.g. `- Company | Role (2019 - 2021)` with no city known.
 - Do NOT drop an entry because some details are missing — capture every entry mentioned across time.
 - Order entries most recent to oldest. If an entry is ongoing (no end date), it sorts first.
+- **Initiatives, Coalitions + Reports** entries add a link as the last segment: `- Initiative/Coalition/Report | Role (chair, funder, author, cohort member, etc.) | City (start year - end year) | URL`. Render the URL as a clickable hyperlink.
 - In the underlying field value, separate entries with a semicolon (`Entry 1; Entry 2; Entry 3`) — the semicolons are converted to separate bullet lines when rendered in the document (see `bulletedListRow` in the Document Generation Scaffold).
 
 ---
 
 ## Completeness Check (required before generating)
 
-Before generating the document, go through all 58 fields in the Field Schema **in order, one by one**. For each field, confirm it is in one of these states:
+Before generating the document, go through all 59 fields in the Field Schema **in order, one by one**. For each field, confirm it is in one of these states:
 - Filled from the transcript
 - Filled from web/Gmail/Calendar research and tagged `[web]` or `[gmail]`
 - Deliberately blank because it was never stated anywhere available
@@ -472,7 +495,7 @@ function mediaMentionsRow(field, value) {
 
 // Same layout as dataRow, but renders the value as a bulleted list, one bullet per
 // semicolon-separated entry — most recent first. Use for Employment History, Education,
-// Professional or Trade Associations, Current/Past Board Position(s), and Volunteering.
+// Professional or Trade Associations, Initiatives, Coalitions + Reports, Current/Past Board Position(s), and Volunteering.
 function bulletedListRow(field, value) {
   const entries = (value || "").split(";").map(s => s.trim()).filter(Boolean);
   const valueParagraphs = entries.length
@@ -514,7 +537,7 @@ const rows = [
   mediaMentionsRow("Media Mentions + Links", ""),
   // ... all fields in schema order, grouped by section
   // Personal Life includes: Sexual Orientation + Openness (after Wedding Anniversary)
-  // Professional Life: use bulletedListRow for Employment History, Education, Professional or Trade Associations
+  // Professional Life: use bulletedListRow for Employment History, Education, Professional or Trade Associations, Initiatives, Coalitions + Reports (hyperlink each entry's URL)
   // Giving Background: use bulletedListRow for Current Board Position(s), Past Board Position(s), Volunteering (after Giving History), then Top advocacy and philanthropic issues
 ];
 
