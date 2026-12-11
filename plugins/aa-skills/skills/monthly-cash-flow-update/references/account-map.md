@@ -26,7 +26,7 @@ Confirmed by Erin 2026-12-10. Map by name, never by account number in what you s
 | Meals & Lodging / Transportation | same-named rows |
 | Event Supplies / Food & Entertainment / Event Registrations Fees / External Training | same-named rows |
 | Insurance | Insurance |
-| Fees for Services (parent, no sub-account) | **Ask Erin** -- not yet mapped |
+| Fees for Services (parent, no sub-account) | Other Independent Contractors |
 
 ## Standing reclassifications (QBO books them differently)
 
